@@ -39,6 +39,10 @@ update. The fixed coupon is selected once using population-wide expected reward.
 
 For each simulated exposure, expected reward is
 `E[GTV with the chosen action] - E[GTV without a coupon] - 0.25 × E[subsidy cost]`.
+Both policies use `cost_penalty = 0.25`: each CNY 1 of expected subsidy
+reduces the score by CNY 0.25. LinUCB's separate exploration parameter is
+`alpha = 0.25`.
+
 The table averages this CNY-denominated score over the final 1,000 updates
 and then over the three seeds. Campaign subsidy debits sum the realised
 cost averaged over each batch of 16 exposures, across all 20,000 updates.
@@ -48,7 +52,12 @@ cost averaged over each batch of 16 exposures, across all 20,000 updates.
 | Shared LinUCB | 1.2131 | 87,064.08 |
 | Fixed coupon | 1.0701 | 44,164.06 |
 
-LinUCB achieved a higher reward score while using more of the subsidy cap.
+Using the unrounded three-seed means in the [recorded results](campaign_comparison.json),
+the final-window expected reward was **13.4% higher** with LinUCB
+(`100 × (LinUCB reward / fixed-coupon reward − 1)`). Its full-campaign subsidy
+debits were **1.97×** those of the fixed coupon
+(`LinUCB debits / fixed-coupon debits`). Both policies ran under the same cap.
+
 Run the same comparison and write the protocol, software versions and per-seed
 metrics to a new JSON file:
 
