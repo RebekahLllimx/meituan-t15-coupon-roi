@@ -37,12 +37,18 @@ feedback draws, with separate CNY 120,000 budget ledgers. Each of three runs
 uses 500 semi-synthetic users, 20,000 updates and 16 simulated exposures per
 update. The fixed coupon is selected once using population-wide expected reward.
 
-| Policy | Expected incremental net reward, last 1,000 updates | Mean campaign subsidy debits |
+For each simulated exposure, expected reward is
+`E[GTV with the chosen action] - E[GTV without a coupon] - 0.25 × E[subsidy cost]`.
+The table averages this CNY-denominated score over the final 1,000 updates
+and then over the three seeds. Campaign subsidy debits sum the realised
+cost averaged over each batch of 16 exposures, across all 20,000 updates.
+
+| Policy | Final-window expected reward (CNY per exposure) | Full-campaign subsidy debits (CNY, three-seed mean) |
 | --- | ---: | ---: |
 | Shared LinUCB | 1.2131 | 87,064.08 |
 | Fixed coupon | 1.0701 | 44,164.06 |
 
-LinUCB earned more expected reward and used more of the available subsidy.
+LinUCB achieved a higher reward score while using more of the subsidy cap.
 Run the same comparison and write the protocol, software versions and per-seed
 metrics to a new JSON file:
 
