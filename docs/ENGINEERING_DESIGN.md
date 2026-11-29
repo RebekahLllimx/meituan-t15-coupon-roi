@@ -114,7 +114,11 @@ The test suite checks:
 - invalid configuration and malformed population rejection;
 - the complete public pipeline from generated spreadsheets to decisions and summary metrics.
 
-The benchmark compares random action, best fixed action, contextual oracle, and learned shared LinUCB under one environment and protocol. It holds the campaign population fixed across policy seeds so that variation reflects the learning process rather than regenerated users.
+The [campaign comparison](FINAL_REPORT.md#7-benchmark-protocol) pairs shared LinUCB
+with a fixed coupon on identical user streams and random feedback draws. Each policy
+has the same budget cap and tracks its own remaining balance. The learning-curve
+analysis separately plots population-wide action references and the per-context
+feasible oracle.
 
 ## 6. Deployment and operations
 

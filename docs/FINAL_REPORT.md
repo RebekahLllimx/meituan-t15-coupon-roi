@@ -6,9 +6,10 @@ This project addresses a campaign-design problem from the Meituan T15 business-d
 
 The solution covers scene extraction, user-state construction, purchase-funnel calibration, coupon-response simulation, sequential allocation, budget control, evaluation, and interactive presentation. The competition entry established the data and business workflow; subsequent engineering work introduced a shared LinUCB allocation layer that learns from selected-action outcomes.
 
-In the reference experiment, shared LinUCB reached a mean final-window expected reward of 1.2131 across three policy seeds. The best fixed action scored 1.0688 and the contextual oracle scored 1.2560. The learned policy therefore exceeded the best single action by approximately 13.5%, captured 96.12% of oracle reward, and reduced expected regret by 90.00% from the first to the final reporting window.
-
-![Reference benchmark](assets/benchmark_results.png)
+In the matched benchmark, shared LinUCB achieved a final-window expected
+incremental net reward of 1.2131 versus 1.0701 for a fixed coupon. The two
+policies shared a subsidy cap; LinUCB spent more of it. Section 7 gives the
+scoring and budget rules.
 
 ## 1. Competition problem
 
@@ -109,7 +110,55 @@ Each explanation is generated from the displayed user state, selected action, ex
 
 ## 7. Benchmark protocol
 
-The reference benchmark runs:
+### Matched campaigns
+
+The comparison asks how a contextual learner and a single-coupon policy use
+the same campaign budget. The baseline chooses the action with the highest
+mean expected reward over the generated population, before the campaign stream
+is sampled. It uses that coupon when its face value fits the remaining budget
+and otherwise chooses no coupon.
+
+Both policies start with CNY 120,000. They receive the same sequence of sampled
+users and share the random uniforms driving each batch of 16 simulated
+exposures. The simulator applies those draws to the purchase probability for
+each policy's chosen action. The policies debit their own realised batch-mean
+subsidy costs and therefore can have different remaining balances. The run
+uses 500 users generated with seed 42, three policy seeds (0–2), 20,000
+updates per policy and seed, and LinUCB's `alpha=0.25`.
+
+The primary comparison averages expected incremental net reward over the
+same final 1,000 user draws in each pair of runs, then averages over seeds. This
+reward subtracts 0.25 times expected subsidy cost and the expected no-coupon
+GTV from expected coupon GTV. Sampled rewards and total subsidy debits are
+reported separately in the [result file](../campaign_comparison.json).
+
+| Seed | Shared: expected reward | Fixed: expected reward | Shared: campaign debit | Fixed: campaign debit |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 1.2146 | 1.0730 | 82,199.00 | 44,201.25 |
+| 1 | 1.2137 | 1.0707 | 88,573.44 | 44,135.06 |
+| 2 | 1.2111 | 1.0666 | 90,419.81 | 44,155.88 |
+| Mean | 1.2131 | 1.0701 | 87,064.08 | 44,164.06 |
+
+The reward difference is 0.1430 per update in the reporting window (13.36%
+of the fixed baseline). Each campaign stayed within the cap. The table
+compares policies under a common spending limit; their realised spend differs.
+For the exact software versions used, see `environment` in the result file.
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python compare_coupon_policies.py --output comparison.json
+```
+
+### Learning curves and population references
+
+![LinUCB learning curve and expected regret](assets/benchmark_results.png)
+
+The horizontal line is the best single action averaged over the entire user
+population. The contextual oracle in the plot chooses the best feasible action
+at each step on the learner's stream, using the learner's remaining budget.
+The plot describes learning within the simulator. The matched table above
+compares two policies' own budget trajectories.
+
+Recreate the learning-curve statistics and population references with:
 
 ```bash
 python benchmark_contextual_bandit.py \
@@ -124,7 +173,7 @@ python benchmark_contextual_bandit.py \
 
 The user population is generated once with seed 42 and reused across policy seeds 0, 1, and 2. This isolates policy randomness from population changes. Evaluation uses a 1,000-update rolling window.
 
-### Environment references
+#### Environment references
 
 | Reference policy | Expected incremental net reward |
 | --- | ---: |
@@ -132,7 +181,7 @@ The user population is generated once with seed 42 and reused across policy seed
 | Best fixed action | 1.0688 |
 | Contextual oracle | 1.2560 |
 
-### Learned policy
+#### Learned policy
 
 | Seed | Final-window expected reward | Final-window regret | Oracle capture |
 | ---: | ---: | ---: | ---: |

@@ -1,0 +1,84 @@
+{
+  "config": {
+    "population_seed": 42,
+    "users": 500,
+    "steps_per_policy": 20000,
+    "final_window": 1000,
+    "budget_per_policy": 120000,
+    "alpha": 0.25,
+    "feedback_batch_size": 16,
+    "cost_penalty": 0.25,
+    "policy_seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "environment": {
+    "python": "3.10.9",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scipy": "1.10.0",
+    "scikit-learn": "1.2.1",
+    "openpyxl": "3.1.2",
+    "threadpoolctl": "3.6.0"
+  },
+  "fixed_coupon": "CNY 3 coupon",
+  "per_seed": [
+    {
+      "policy_seed": 0,
+      "shared": {
+        "final_expected_reward": 1.214576008078563,
+        "final_sampled_reward": 1.1078437959109786,
+        "campaign_cost": 82199.0,
+        "final_feasible_oracle_reward": 1.261259026064259
+      },
+      "fixed": {
+        "final_expected_reward": 1.0730202475020711,
+        "final_sampled_reward": 0.9493202721962444,
+        "campaign_cost": 44201.25
+      }
+    },
+    {
+      "policy_seed": 1,
+      "shared": {
+        "final_expected_reward": 1.213688871200526,
+        "final_sampled_reward": 1.1562872350925906,
+        "campaign_cost": 88573.4375,
+        "final_feasible_oracle_reward": 1.2591284470451167
+      },
+      "fixed": {
+        "final_expected_reward": 1.0707272784090769,
+        "final_sampled_reward": 0.9994363162243082,
+        "campaign_cost": 44135.0625
+      }
+    },
+    {
+      "policy_seed": 2,
+      "shared": {
+        "final_expected_reward": 1.2111016524678315,
+        "final_sampled_reward": 1.2048200392577386,
+        "campaign_cost": 90419.8125,
+        "final_feasible_oracle_reward": 1.2659173793663754
+      },
+      "fixed": {
+        "final_expected_reward": 1.066577768395904,
+        "final_sampled_reward": 1.0620286603982636,
+        "campaign_cost": 44155.875
+      }
+    }
+  ],
+  "means": {
+    "shared": {
+      "final_expected_reward": 1.2131221772489735,
+      "final_sampled_reward": 1.156317023420436,
+      "campaign_cost": 87064.08333333333,
+      "final_feasible_oracle_reward": 1.2621016174919173
+    },
+    "fixed": {
+      "final_expected_reward": 1.070108431435684,
+      "final_sampled_reward": 1.0035950829396054,
+      "campaign_cost": 44164.0625
+    }
+  }
+}

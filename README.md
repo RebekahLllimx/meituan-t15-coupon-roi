@@ -30,22 +30,27 @@ python -m unittest discover -s tests -v
 
 The demo and Reference benchmark generate their own input tables and need no account or API key.
 
-## Reference result
+## Matched campaign benchmark
 
-The committed benchmark uses 500 synthetic campaign users, 20,000 updates, 16 simulated exposures per update, three policy seeds, `alpha=0.25`, and a CNY 120,000 budget.
+Shared LinUCB and a fixed CNY 3 coupon run on the same sampled users and
+feedback draws, with separate CNY 120,000 budget ledgers. Each of three runs
+uses 500 semi-synthetic users, 20,000 updates and 16 simulated exposures per
+update. The fixed coupon is selected once using population-wide expected reward.
 
-| Measure | Result |
-| --- | ---: |
-| Random-action expected reward | 0.5939 |
-| Best fixed-action expected reward | 1.0688 |
-| Contextual-oracle expected reward | 1.2560 |
-| Mean final-window LinUCB reward | 1.2131 |
-| Oracle reward captured | 96.12% |
-| First-to-final regret reduction | 90.00% |
+| Policy | Expected incremental net reward, last 1,000 updates | Mean campaign subsidy debits |
+| --- | ---: | ---: |
+| Shared LinUCB | 1.2131 | 87,064.08 |
+| Fixed coupon | 1.0701 | 44,164.06 |
 
-Within this fixed experiment, the learned contextual policy is approximately 13.5% above the best single action and captures 96.12% of oracle reward on the final-window user stream.
+LinUCB earned more expected reward and used more of the available subsidy.
+Run the same comparison and write the protocol, software versions and per-seed
+metrics to a new JSON file:
 
-![Reference benchmark](docs/assets/benchmark_results.png)
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python compare_coupon_policies.py --output comparison.json
+```
+
+[Benchmark protocol](docs/FINAL_REPORT.md#7-benchmark-protocol) · [Recorded results](campaign_comparison.json)
 
 ## Interactive demo
 
@@ -53,7 +58,7 @@ The application covers the competition problem, source calibration, funnel and c
 
 ![Streamlit project demo](docs/assets/demo_overview.png)
 
-The screenshot shows a 1,000-update demo; the reference benchmark above uses 20,000 updates.
+The screenshot shows a 1,000-update demo. The matched benchmark uses 20,000 updates.
 
 After setup, start the local application:
 
@@ -72,7 +77,8 @@ The code is split by responsibility and joined by `project_pipeline.py`:
 | `contextual_bandit.py` | Context-action representation, shared/disjoint LinUCB, action feasibility, and online update |
 | `project_pipeline.py` | One project-level path shared by the dashboard, CLI, benchmark, and integration tests |
 | `app.py` | Interactive project presentation and decision inspection |
-| `benchmark_contextual_bandit.py` | Reproducible multi-seed reference experiment |
+| `compare_coupon_policies.py` | Matched multi-seed campaign comparison |
+| `benchmark_contextual_bandit.py` | Population references and learning-curve summaries |
 | `build_project_assets.py` | Rebuild the architecture and benchmark figures used in this repository |
 
 The simulator defines the campaign environment, the bandit consumes its interface, and the pipeline runs and validates both as one project.
@@ -94,7 +100,7 @@ The simulator defines the campaign environment, the bandit consumes its interfac
 # Run a small complete experiment
 python run_bandit_demo.py --steps 500 --budget 3000 --seed 42
 
-# Reproduce the three-seed benchmark
+# Generate the population references and learning-curve statistics
 python benchmark_contextual_bandit.py
 
 # Rebuild committed figures
